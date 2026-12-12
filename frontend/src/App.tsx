@@ -3,8 +3,9 @@ import { api } from './api/client';
 import { AuthProvider, useAuth } from './context/AuthContext';
 import { AuthView } from './components/AuthView';
 import { EventCard } from './components/EventCard';
-import { AdminEventModal, EventFormData } from './components/AdminEventModal';
-import { BookingItem, EventItem } from './types';
+import { AdminEventModal } from './components/AdminEventModal';
+import type { EventFormData } from './components/AdminEventModal';
+import type { BookingItem, EventItem } from './types';
 
 function BookingPortal() {
   const { user, logout } = useAuth();

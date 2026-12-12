@@ -1,3 +1,5 @@
+import fs from 'fs';
+import path from 'path';
 import express, { Request, Response, NextFunction } from 'express';
 import cors from 'cors';
 import bcrypt from 'bcryptjs';
@@ -143,7 +145,7 @@ app.get('/api/events/search', requireAuth, async (req: Request, res: Response, n
 
 app.put('/api/events/:id', requireAuth, requireAdmin, async (req: Request, res: Response, next: NextFunction) => {
   try {
-    const updated = await updateEvent(req.params.id, {
+    const updated = await updateEvent(String(req.params.id), {
       ...(req.body.eventCode !== undefined ? { eventCode: req.body.eventCode } : {}),
       ...(req.body.name !== undefined ? { name: req.body.name } : {}),
       ...(req.body.venue !== undefined ? { venue: req.body.venue } : {}),
@@ -160,7 +162,7 @@ app.put('/api/events/:id', requireAuth, requireAdmin, async (req: Request, res: 
 
 app.delete('/api/events/:id', requireAuth, requireAdmin, async (req: Request, res: Response, next: NextFunction) => {
   try {
-    await deleteEvent(req.params.id);
+    await deleteEvent(String(req.params.id));
     return res.status(200).json({ message: 'Event deleted successfully' });
   } catch (err) {
     return next(err);
@@ -169,7 +171,7 @@ app.delete('/api/events/:id', requireAuth, requireAdmin, async (req: Request, re
 
 app.post('/api/events/:id/add-seats', requireAuth, requireAdmin, async (req: Request, res: Response, next: NextFunction) => {
   try {
-    const updated = await addEventSeats(req.params.id, Number(req.body.seats));
+    const updated = await addEventSeats(String(req.params.id), Number(req.body.seats));
     return res.json(updated);
   } catch (err) {
     return next(err);
@@ -179,7 +181,7 @@ app.post('/api/events/:id/add-seats', requireAuth, requireAdmin, async (req: Req
 // Booking endpoints
 app.post('/api/events/:id/book', requireAuth, async (req: Request, res: Response, next: NextFunction) => {
   try {
-    const booking = await bookTickets(req.user!.userId, req.params.id, Number(req.body.tickets));
+    const booking = await bookTickets(req.user!.userId, String(req.params.id), Number(req.body.tickets));
     return res.status(201).json(booking);
   } catch (err) {
     return next(err);
@@ -201,12 +203,24 @@ app.get('/api/bookings/me', requireAuth, async (req: Request, res: Response, nex
 
 app.post('/api/bookings/:id/cancel', requireAuth, async (req: Request, res: Response, next: NextFunction) => {
   try {
-    const cancelled = await cancelBooking(req.user!.userId, req.params.id);
+    const cancelled = await cancelBooking(req.user!.userId, String(req.params.id));
     return res.json(cancelled);
   } catch (err) {
     return next(err);
   }
 });
+
+// Serve built React SPA if frontend/dist exists (single-origin local deployment)
+const frontendDist = path.resolve(__dirname, '../../frontend/dist');
+if (fs.existsSync(frontendDist)) {
+  app.use(express.static(frontendDist));
+  app.use((req: Request, res: Response, next: NextFunction) => {
+    if (req.path.startsWith('/api')) {
+      return next();
+    }
+    return res.sendFile(path.join(frontendDist, 'index.html'));
+  });
+}
 
 // Centralized error handler
 app.use((err: unknown, _req: Request, res: Response, _next: NextFunction) => {

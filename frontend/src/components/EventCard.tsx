@@ -1,5 +1,5 @@
-import React, { useState } from 'react';
-import { EventItem } from '../types';
+import { useState } from 'react';
+import type { EventItem } from '../types';
 
 interface EventCardProps {
   event: EventItem;
@@ -32,7 +32,7 @@ export function EventCard({
       ? 'Sold Out'
       : busy
         ? 'Booking...'
-        : `Book (${(event.ticketPrice * ticketCount).toFixed(0)})`;
+        : `Book ($${(event.ticketPrice * ticketCount).toFixed(0)})`;
 
   const handleBook = async () => {
     setBusy(true);

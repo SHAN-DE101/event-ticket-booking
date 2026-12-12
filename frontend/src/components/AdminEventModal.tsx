@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { EventItem } from '../types';
+import type { EventItem } from '../types';
 
 export interface EventFormData {
   eventCode: string;
